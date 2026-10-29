@@ -11808,3 +11808,12 @@ Sending `{"OneOffQuery":{"message_id":[1],"query_string":"SELECT * FROM progress
 **증상:** package.json already had `dev: astro dev --host 127.0.0.1`. Running `npm run dev -- --host 127.0.0.1 --port 4638` produced `astro dev --host 127.0.0.1 --host 127.0.0.1 --port 4638`; the server reported localhost and `lsof` showed only `[::1]:4638`. Brave requests to `http://127.0.0.1:4638` failed with `net::ERR_CONNECTION_REFUSED` even though the dev process was alive.
 
 **해결:** read the existing dev script before appending CLI flags. Launching `node node_modules/.bin/astro dev --host 127.0.0.1 --port 4638` with a single host flag bound the intended IPv4 loopback and the browser loaded successfully. Do not infer a server crash from a refused IPv4 connection without checking the actual listener.
+
+
+## OPS-717 — visibility 전환으로 드러낸 링크를 같은 Tab 입력이 건너뛴 사례
+
+`측정 2026-10-28 · busan.mac Brave / Playwright 1.58 계열`
+
+**증상:** 마우스 클릭 뒤 초점이 남아 있는 축소 컨트롤에서 Tab을 누르면, keydown에서 주변 링크의 숨김 속성을 해제했는데도 다음 링크로 초점이 이동하지 않았다. 링크를 감싼 요소에 `visibility: hidden`과 `transition: opacity .16s ease, visibility .16s`가 있었고, 회귀 검사에서 `expect(locator).toBeFocused() failed ... Received: inactive`가 발생했다. 포인터 호버와 이미 펼쳐진 상태의 키보드 탐색은 통과해 최초 전환만 따로 검사해야 발견됐다.
+
+**해결:** 표시와 숨김의 visibility는 즉시 바꾸고 opacity만 전환하도록 수정했다. 다른 동작 코드를 바꾸지 않고 같은 검사에서 Tab으로 다음 링크, Shift+Tab으로 중앙 버튼과 이전 링크, 컨트롤 이탈 후 축소까지 통과했다. 호버 확대가 되는지와 별개로, 마우스 클릭 후 키보드로 전환하는 경로를 검사한다. 이 결과는 위 Brave에서 확인한 사례이며 다른 엔진까지 확인한 결과는 아니다.
