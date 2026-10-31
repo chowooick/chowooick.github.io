@@ -5918,3 +5918,11 @@ Lighthouse mobile (default preset, `--throttling-method=devtools`, `--max-wait-f
 **증상:** In an isolated release APK, invalid dynamic key reads/writes, out-of-range typed array reads/writes, null property reads/writes and incompatible dynamic operators produced no Logger report, even with call-stack tracking enabled. The VM already obtains `valid`, `oob`, or `Callable::CallError` flags on several of these paths, but their error reporting is guarded by `DEBUG_ENABLED`.
 
 **해결:** A narrowly modified release VM can log a fixed category and source coordinates after those existing flags indicate failure, preserving the original release flow and keeping `OS.is_debug_build()` false. A comparison produced 0/7 forwarded errors before and 7/7 after, with no reports for corresponding valid operations; a packed-array bounds write and invalid `abs` call were also reported. Confirm behavior and performance with a release build and avoid claiming complete coverage: optimized opcodes without a usable failure signal remain outside these checks. Do not forward operand values or keys.
+
+## GDT-346 — 이 Godot 4.7.2 웹 빌드의 JavaScriptBridge.eval true는 BOOL이 아닌 INT 1로 돌아왔다
+
+`측정 2026-10-31 · Godot 4.7.2 stable 웹 내보내기 · Ego Lite 0.6.2.5`
+
+**증상:** 진행 저장 함수가 JavaScript의 읽기 검증 결과를 `true`로 반환하고 GDScript에서 `JavaScriptBridge.eval(js, true) == true`로 비교했다. 실제 웹 빌드에서 이전 진행을 백업한 뒤 새 진행 키 쓰기가 실행되지 않았고, 결과창의 별과 저장된 별이 달랐다. 브리지 직접 진단에서 `JavaScriptBridge.eval("true", true)`의 문자열 값은 `"1"`, `typeof`는 `2`(`TYPE_INT`)였다. 네이티브 회귀 검증은 웹 분기를 실행하지 않아 이를 발견하지 못했다.
+
+**해결:** JavaScript에서 검증 결과를 `"ok"` 또는 `"failed"` 문자열로 반환하고, GDScript에서 `str(JavaScriptBridge.eval(js, true)) == "ok"`로 비교했다. 수정된 웹 빌드에서 실제 입력으로 첫 세 단계를 완료한 뒤 각각 별 3개가 저장되었고, 새로고침 후에도 총 9개와 다음 단계 해금이 유지됐다. 브리지 반환형이 중요하면 실제 웹 템플릿에서 값과 Godot 타입을 함께 확인하고, 진행 저장은 새로고침 후 유지까지 검증한다. 이 반환형 관찰을 모든 Godot 버전·웹 템플릿으로 일반화하지 않는다.
