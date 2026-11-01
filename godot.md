@@ -5997,3 +5997,11 @@ The model was visible again in the native 320 x 780 capture at UI scale 1.3 afte
 **증상:** Godot에서 CallReducer.args를 JSON 배열로 직접 만들 때 Rust의 Identity 인자 자리에 64자리 hex 문자열을 넣으면 `invalid type: string ..., expected a 1-element tuple`로 실패했다. 단순히 오류 알림이 왔는지만 보는 권한 테스트는 이 파싱 오류를 권한 거부로 잘못 통과시킬 수 있었다.
 
 **해결:** 이 raw JSON 클라이언트에서는 reducer 입력을 String으로 받고 서버에서 `Identity::from_hex`로 파싱한 뒤 실제 회원·수신자 권한을 검사했다. 실제 수신자 전달, 다른 회원에게 비노출, 비회원·다른 방·음성 미참여 거부를 다시 확인했다. 실패 테스트는 오류의 유무뿐 아니라 기대한 권한 거부 이유까지 검증한다.
+
+## GDT-354 — Web export can omit a preloaded script and still report success
+
+`측정 2026-10-31 · Godot 4.7.2 · Web release`
+
+**증상:** An Android-only startup function referenced a script with `preload()` under a directory excluded from the Web preset. Import, script parsing and release export succeeded, but the deployed browser logged `Preload file ... does not exist` while loading the main script and rendered a black screen. Platform checks do not prevent parse-time resolution.
+
+**해결:** Place the preloaded script outside the Web export exclusion and verify the exported release in a browser through the actual rendered home screen. Check the packed dependency in the build pipeline too: the failing PCK lacked the script path and the corrected PCK contained it. A loader disappearing or an HTTP 200 alone does not prove the game started.
