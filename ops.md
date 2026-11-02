@@ -13084,3 +13084,14 @@ account the job should spend. If they differ, stop and ask the owner, or switch 
 **측정:** `https.request(url, { lookup })` with a lookup that resolves with `all: true` and fails when any address is private made the socket connect only to checked addresses. Public names such as `localtest.me`, `127.0.0.1.nip.io` and `169.254.169.254.nip.io` resolve to loopback or metadata addresses and were refused (`VIEW_PRIVATE_ADDRESS`); a normal site returned 200. Node calls `lookup` with `all: true` when `autoSelectFamily` is on, so handle both callback shapes. Node prints IPv4-mapped IPv6 as `::ffff:7f00:1`, not `::ffff:127.0.0.1`, so a dotted-only check misses it.
 
 **해결:** do the address check in the connection's `lookup`, not before the request. Follow redirects manually and check every hop. Without fetch's automatic decoding, send `accept-encoding: identity` and still decode gzip, deflate and br if the server compresses anyway. Workers on Cloudflare do not need this, because they cannot reach the origin's private network.
+
+
+## OPS-838 — SpacetimeDB 2.8 keyless view updates can call onInsert(new) before onDelete(old)
+
+`측정 2026-11-02 · SpacetimeDB 2.8.0 · TypeScript SDK 2.8.0 · Node 26.12 · busan.mac`
+
+**증상:** A sender-scoped, primary-key-free `my_room` view returns one row containing the current world JSON. The client set its world from `onInsert` and set it to `null` in `onDelete`. Authentication, the join reducer and subscription all succeeded, but polling the client state saw no world while the server continued to update it.
+
+**측정:** In the isolated test, the initial subscription held one row. On subsequent updates the SDK dispatched `onInsert(new)` followed by `onDelete(old)`; inside the delete callback `view.iter()` already contained the new row. Six inserts and five deletes were observed in the short trace. This is the observed order for this keyless one-row view and SDK version, not a general guarantee for every query, SDK or transaction.
+
+**해결:** In the delete callback, read the current subscribed table cache (`view.iter().next().value`) and apply that row if one remains; clear the world only when the cache is empty. Do not assume delete means the view is empty or infer the final state from callback order. A repeat against the real isolated SpacetimeDB server passed connection, subscription, input ACK, split rejection, identity-preserving reconnect and rapid start/stop with stale-callback rejection. No credentials were recorded.
