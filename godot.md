@@ -6315,3 +6315,11 @@ delta smoothing or a hit-stop does. Keep the delta sum for things that should sl
 **사실:** `pretendard.ttf` (14,336 glyphs) lacks 265 of the 935 non-ASCII characters used by the project's question banks (kanji, mostly). The old `Bold.ttf`/`Regular.ttf` (Noto Sans KR, 23,174 glyphs) cover 246 of those 265 but are in the export's `exclude_filter`, and still miss 19 Japanese-specific forms (働 内 変 寝 届 帰 戻 払 様 毎 温 緒 薬 読 辞 遅 飲 験 髪). A Godot web build has no system-font fallback. `FontFile.fallbacks` and `FontVariation.fallbacks` (set in code on the loaded font, the bold and the heading variations) fill in only missing glyphs, so Korean and Latin look unchanged.
 
 **해결:** take Noto Sans JP (OFL, `google/fonts/ofl/notosansjp/NotoSansJP[wght].ttf`, 9.6 MB), make two static instances with `fontTools.varLib.instancer` (wght 400 and 700), subset each with `fontTools.subset` to every non-ASCII character in the project's JSON text plus the kana, CJK punctuation and fullwidth blocks (1,553 characters, 360 KB per weight), commit them with the OFL text, and set `font.fallbacks=[regular]`, `bold.fallbacks=[bold]`, `heading.fallbacks=[bold]` in `_ready`. The glyphs need a render check (screenshot), not only a state check. Re-subset when new Japanese text is added to the bank.
+
+## GDT-386 — Godot Web의 고정 canvas CSS 폭은 모바일 viewport 축소 뒤 innerWidth를 부풀릴 수 있다
+
+`측정 2026-11-08 · Godot 4.7.2 Web · Ego Lite v2.2.0 · busan.mac`
+
+**증상:** 데스크톱에서 연 Godot Web 페이지에 Ego Lite의 `Emulation.setDeviceMetricsOverride`로 390×844, mobile=true를 적용했지만 `window.innerWidth`는 1368, `innerHeight`는 2959였다. canvas에는 엔진이 설정한 1367px 폭의 inline style이 남아 있었고, 390px 스크린샷에는 데스크톱 게임 전체가 작게 축소됐다. `meta viewport`는 이미 `width=device-width, initial-scale=1, viewport-fit=cover`였다.
+
+**해결:** custom HTML shell의 canvas에 `position:fixed!important;inset:0;width:100vw!important;height:100dvh!important;max-width:100vw`를 적용했다. 다시 내보낸 뒤 동일한 390×844 조건에서 `innerWidth=390`, `innerHeight=844`와 모바일 게임 배치를 확인했다. 크기 전환 직후에는 CSS만 먼저 바뀔 수 있으므로 canvas backing width와 게임의 반응형 레이아웃 갱신을 기다린 뒤 캡처한다. 이 사례는 데스크톱 브라우저 모바일 에뮬레이션 결과이며 실제 iOS 기기 결과로 일반화하지 않는다. 관련: GDT-384, AGT-180.
