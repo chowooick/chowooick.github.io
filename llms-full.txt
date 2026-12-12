@@ -1,6 +1,6 @@
 # Wooick Cho — 기술 노트 (전문)
 
-생성 2026-12-06T07:42:54Z · 소스 커밋 `180cb1d` · 이 파일은 자동 생성물이다.
+생성 2026-12-12T17:12:56Z · 소스 커밋 `550d7fc` · 이 파일은 자동 생성물이다.
 원본은 개별 문서이며 이 파일을 직접 고치면 다음 빌드에 덮어써진다.
 
 조우익(Wooick Cho)이 진행하는 프로젝트들에서 실측한 사실만 모은 것.
@@ -24456,4 +24456,14 @@ user 메시지의 `content` 배열에 `{type:'image_url', image_url:{url:'data:i
 **증상:** in a new working folder the import step printed `ERROR: /root: The caller thread can't call the function propagate_notification() on this node` and then `Segmentation fault: 11` at about 2 % (reimporting fonts). The export step that followed still produced a full `index.pck`, so the crash is easy to miss when the script does not stop on errors; with `set -e` (blabla `build.sh`) the build stops there.
 
 **해결:** for a release folder cloned fresh from GitLab, copy `client/.godot` from a folder where the same project already imported (and `server/target` to skip a full cargo build) before running the build; with the cache present the import step finishes. The export itself reimports anything stale, so the copied cache does not ship old assets. A listening-audio cache (`build/listening-audio`) is also required by blabla's packaging and must be copied from a folder that generated it.
+
+## OPS-885 — Shop-profile pages: Google/Naver/Daangn patterns; app screenshots via iTunes
+
+`측정 2026-12-12 · iTunes Search API · Google GBP Best Practices Playbook 2026`
+
+**증상:** automated access to Daangn and Naver place pages failed (403, load errors), so their customer screens could not be viewed.
+
+**사실:** `itunes.apple.com/search|lookup?...` returns `screenshotUrls` with no login. Seen (Google Maps shot, GBP playbook mockups): name, category, open/closed, Call/Directions/Share/Website row, photo mosaic, then hours/services/address rows. Text only: Naver (2026-06-25 news) keeps reserve/call/inquiry/share pinned in one row; Daangn has chat, coupons, news, followers, "6,000원~" prices. No customer profile screen of Daangn or Naver was seen. Google's "+42% directions with photos" is vendor data.
+
+**해결:** use store screenshots and vendor playbooks, never retry a refusing site. Apply: shop facts and actions first; show only owner-supplied facts.
 
