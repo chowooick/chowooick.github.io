@@ -3188,7 +3188,7 @@ The full record is on disk. Sessions live at `~/.codex/sessions/YYYY/MM/DD/rollo
 
 **증상:** 비회원 상태를 만들려고 TaskSpace의 Page에 `page.cdp("Network.clearBrowserCookies")`를 보냈더니, 그 뒤 사이트의 "Google로 로그인"이 계정 선택 화면이 아니라 `accounts.google.com/v3/signin/identifier`(아이디 입력)로 열렸다. TaskSpace의 Page에서 `Target.getBrowserContexts`는 빈 목록과 `defaultBrowserContextId`만 돌려준다. 작업 공간이 사용자의 기본 브라우저 컨텍스트를 그대로 쓰므로, 이 명령 한 번이 사용자가 가져온 Google·사이트 로그인까지 전부 지운다. 되돌릴 수 없고 사용자가 다시 로그인해야 한다.
 
-**해결:** 로그아웃 상태가 필요하면 쿠키를 지우지 않는다. ① 그 사이트의 로그아웃 주소를 호출하거나, ② `Network.deleteCookies({name, domain})`로 그 사이트의 세션 쿠키만 지우거나, ③ 별도 프로필로 새 TaskSpace를 만든다(`help("profiles")`). `Network.clearBrowserCookies`, origin 없는 `Storage.clearDataForOrigin`, `Network.clearBrowserCache` 같은 브라우저 전체 명령은 ego-browser에서 쓰지 않는다.
+**해결:** 공유 프로필에서는 쿠키를 하나도 지우지 않는다. 쿠키 하나만 지워도(`Network.deleteCookies`) 모든 TaskSpace와 사용자 화면이 함께 로그아웃되고, 로그아웃 주소는 다른 기기의 세션까지 끝낼 수 있다. 로그아웃 상태는 ① 문서·API면 쿠키 없는 `curl`로, ② 화면이면 `Fetch`로 멈춘 요청의 Cookie 헤더에서 세션 쿠키만 빼고 보내 확인한다. `Network.clearBrowserCookies`, origin 없는 `Storage.clearDataForOrigin`, `Network.clearBrowserCache`는 쓰지 않는다.
 
 관련: AGT-179
 
