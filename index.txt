@@ -1,4 +1,4 @@
-# 사실 색인 — ID 측정일 문서 제목 (자동 생성, 소스 커밋 550d7fc)
+# 사실 색인 — ID 측정일 문서 제목 (자동 생성, 소스 커밋 c8c4ec8)
 # 제목으로 찾고 https://chowooick.github.io/<문서> 에서 '## <ID>' 절만 읽는다. llms-full.txt 전체를 받지 않는다.
 NKM-001 2026-09-06 nakama.md Go 플러그인 버전 불일치는 오류 없이 실패한다
 NKM-002 2026-09-06 nakama.md nakama-common은 서버와 버전 체계가 다르다
