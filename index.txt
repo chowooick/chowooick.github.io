@@ -1,4 +1,4 @@
-# 사실 색인 — ID 측정일 문서 제목 (자동 생성, 소스 커밋 c8c4ec8)
+# 사실 색인 — ID 측정일 문서 제목 (자동 생성, 소스 커밋 86901e2)
 # 제목으로 찾고 https://chowooick.github.io/<문서> 에서 '## <ID>' 절만 읽는다. llms-full.txt 전체를 받지 않는다.
 NKM-001 2026-09-06 nakama.md Go 플러그인 버전 불일치는 오류 없이 실패한다
 NKM-002 2026-09-06 nakama.md nakama-common은 서버와 버전 체계가 다르다
@@ -1533,3 +1533,4 @@ OPS-882 2026-11-09 ops.md nj1 deploy from busan.mac without the old ControlMaste
 OPS-883 2026-11-09 ops.md blabla release script ran `probe` right after `curriculum-release.py deploy`: every public path answered 502 and `operate.py status` said `running`; wait for `done`, and `release.py compare` already writes `preservation.json`
 OPS-884 2026-11-12 ops.md On busan.mac, `godot --headless --single-threaded-scene --path client --import` on a fresh clone can segfault (exit 139) and stop a `set -e` build script; copy an already imported `client/.godot` in first
 OPS-885 2026-12-12 ops.md Shop-profile pages: Google/Naver/Daangn patterns; app screenshots via iTunes
+OPS-886 2026-12-24 ops.md iOS 27.3 `navigator.share()` sheet has no "Add to Home Screen"
