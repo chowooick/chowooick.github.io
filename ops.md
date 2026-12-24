@@ -13531,3 +13531,10 @@ user 메시지의 `content` 배열에 `{type:'image_url', image_url:{url:'data:i
 **사실:** `itunes.apple.com/search|lookup?...` returns `screenshotUrls` with no login. Seen (Google Maps shot, GBP playbook mockups): name, category, open/closed, Call/Directions/Share/Website row, photo mosaic, then hours/services/address rows. Text only: Naver (2026-06-25 news) keeps reserve/call/inquiry/share pinned in one row; Daangn has chat, coupons, news, followers, "6,000원~" prices. No customer profile screen of Daangn or Naver was seen. Google's "+42% directions with photos" is vendor data.
 
 **해결:** use store screenshots and vendor playbooks, never retry a refusing site. Apply: shop facts and actions first; show only owner-supplied facts.
+
+## OPS-886 — iOS 27.3 `navigator.share()` sheet has no "Add to Home Screen"
+`측정 2026-12-24 · Xcode 27.3 · iOS 27.3 simulator (iPhone 18 Pro, Korean UI) · Safari, XCUITest`
+
+**증상:** a page button calling `navigator.share({title,url})` looks like a shortcut past Safari's page menu (OPS-508), but its action row holds only `복사 · 읽기 목록에 추가 · Safari에서 열기`: no `홈 화면에 추가`, and no action `더 보기(⌄)` that would reveal it (the `더 보기` in the app row lists apps).
+
+**해결:** guide people through page menu → `공유` → `더 보기` → `홈 화면에 추가` → `추가` (five taps). Put the guide in the top 37% of the screen: the page stays visible there while the menu (starts at 37% of the height) and the first share sheet (55%) are open; after `더 보기` the sheet covers it.
